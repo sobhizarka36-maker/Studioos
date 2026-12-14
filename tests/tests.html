@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StudioOS — اختبارات حسابات المال | Money Tests</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #0f1020;
+      --surface: #1a1b30;
+      --text: #ececf4;
+      --muted: #a5a6c0;
+      --border: #2e2f4d;
+      --pass: #2fbf71;
+      --pass-bg: rgba(47, 191, 113, 0.12);
+      --fail: #e5484d;
+      --fail-bg: rgba(229, 72, 77, 0.14);
+      --accent: #8b5cf6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, "Segoe UI", Tahoma, Arial, sans-serif;
+      line-height: 1.6;
+    }
+    main { max-width: 860px; margin: 0 auto; }
+    h1 { font-size: 1.5rem; margin: 0 0 4px; }
+    h1 .en { color: var(--muted); font-size: 1rem; font-weight: 400; }
+    p.intro { color: var(--muted); margin: 0 0 20px; }
+    p.intro code {
+      direction: ltr;
+      unicode-bidi: embed;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0 6px;
+      font-size: 0.9em;
+    }
+    #summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+    #summary .badge {
+      border-radius: 999px;
+      padding: 2px 14px;
+      font-size: 0.95rem;
+    }
+    #summary .badge.pass { background: var(--pass-bg); color: var(--pass); }
+    #summary .badge.fail { background: var(--fail-bg); color: var(--fail); }
+    #summary .verdict { margin-inline-start: auto; }
+    #summary .verdict.ok { color: var(--pass); }
+    #summary .verdict.bad { color: var(--fail); }
+    ul#results { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+    ul#results li {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-inline-start: 4px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 12px;
+      align-items: baseline;
+    }
+    ul#results li.pass { border-inline-start-color: var(--pass); background: var(--pass-bg); }
+    ul#results li.fail { border-inline-start-color: var(--fail); background: var(--fail-bg); }
+    ul#results .mark { font-weight: 700; flex: none; }
+    ul#results li.pass .mark { color: var(--pass); }
+    ul#results li.fail .mark { color: var(--fail); }
+    ul#results .name { font-weight: 600; }
+    ul#results .detail {
+      color: var(--muted);
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 0.85rem;
+      direction: ltr;
+      unicode-bidi: embed;
+      overflow-wrap: anywhere;
+    }
+    #error {
+      display: none;
+      background: var(--fail-bg);
+      border: 1px solid var(--fail);
+      border-radius: 12px;
+      padding: 14px 18px;
+      color: var(--fail);
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+    footer { color: var(--muted); margin-top: 24px; font-size: 0.9rem; }
+    footer a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>اختبارات حسابات المال <span class="en">StudioOS — Money Tests</span></h1>
+    <p class="intro">
+      تتحقق هذه الصفحة من وحدة <code>js/money.js</code>: تحليل المبالغ وتنسيقها
+      (بما فيها الأرقام العربية)، تقريب البنود half-up، الخصم قبل الضريبة،
+      وتحويل العملات دون فقدان دقة في المبالغ الكبيرة.
+      <br>
+      <span dir="ltr">This page runs the unit tests for <code>js/money.js</code> in your browser.</span>
+    </p>
+
+    <div id="summary" aria-live="polite">جارٍ تشغيل الاختبارات… Running tests…</div>
+    <div id="error" role="alert"></div>
+    <ul id="results"></ul>
+
+    <footer>
+      <a href="../index.html">العودة إلى StudioOS ← Back to StudioOS</a>
+    </footer>
+  </main>
+
+  <script type="module">
+    const summaryEl = document.getElementById('summary');
+    const errorEl = document.getElementById('error');
+    const listEl = document.getElementById('results');
+
+    function showError(err) {
+      summaryEl.textContent = 'تعذّر تشغيل الاختبارات — Could not run the tests.';
+      errorEl.style.display = 'block';
+      errorEl.textContent =
+        'خطأ أثناء تحميل أو تنفيذ الاختبارات: ' + String((err && err.message) || err) +
+        ' — تأكد من فتح الصفحة عبر خادم HTTP محلي (لا file://) ومن وجود js/money.js.';
+    }
+
+    try {
+      const { runTests } = await import('./money.test.js');
+      const { passed, failed, results } = runTests();
+      const total = passed + failed;
+
+      summaryEl.replaceChildren();
+
+      const totalSpan = document.createElement('span');
+      totalSpan.textContent = `المجموع: ${total} اختبارًا`;
+      summaryEl.append(totalSpan);
+
+      const passBadge = document.createElement('span');
+      passBadge.className = 'badge pass';
+      passBadge.textContent = `ناجح ✓ ${passed}`;
+      summaryEl.append(passBadge);
+
+      const failBadge = document.createElement('span');
+      failBadge.className = 'badge fail';
+      failBadge.textContent = `فاشل ✗ ${failed}`;
+      summaryEl.append(failBadge);
+
+      const verdict = document.createElement('span');
+      verdict.className = 'verdict ' + (failed === 0 ? 'ok' : 'bad');
+      verdict.textContent =
+        failed === 0
+          ? 'كل الاختبارات ناجحة ✓ All tests passed'
+          : 'توجد اختبارات فاشلة ✗ Some tests failed';
+      summaryEl.append(verdict);
+
+      const fragment = document.createDocumentFragment();
+      for (const result of results) {
+        const li = document.createElement('li');
+        li.className = result.ok ? 'pass' : 'fail';
+
+        const mark = document.createElement('span');
+        mark.className = 'mark';
+        mark.textContent = result.ok ? '✓' : '✗';
+        li.append(mark);
+
+        const name = document.createElement('span');
+        name.className = 'name';
+        name.textContent = result.name;
+        li.append(name);
+
+        if (result.detail) {
+          const detail = document.createElement('span');
+          detail.className = 'detail';
+          detail.textContent = result.detail;
+          li.append(detail);
+        }
+
+        fragment.append(li);
+      }
+      listEl.replaceChildren(fragment);
+    } catch (err) {
+      showError(err);
+    }
+  </script>
+</body>
+</html>

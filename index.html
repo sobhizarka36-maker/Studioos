@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="StudioOS — نظام إدارة استوديو التصميم: عملاء، مشاريع، فواتير، وقت ومحتوى.">
+  <meta name="theme-color" content="#0b0f14">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="StudioOS">
+  <title>StudioOS</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+  <link rel="apple-touch-icon" href="icons/icon.svg">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/print.css">
+</head>
+<body>
+  <div id="app">
+    <header id="topbar" class="topbar"></header>
+    <nav id="sidebar" class="sidebar" aria-label="Primary"></nav>
+    <main id="view" class="view" tabindex="-1"></main>
+    <nav id="bottom-nav" class="bottom-nav" aria-label="Primary"></nav>
+  </div>
+  <div id="modal-root"></div>
+  <div id="toast-root" aria-live="polite" aria-atomic="false"></div>
+  <noscript>
+    <p style="padding:2rem;text-align:center;font-family:system-ui,sans-serif">
+      StudioOS يحتاج تفعيل JavaScript ليعمل. · StudioOS requires JavaScript.
+    </p>
+  </noscript>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

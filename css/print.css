@@ -1,0 +1,210 @@
+/* StudioOS print — invoices, quotes and contracts on A4.
+   Only .print-area is printed, wherever the view placed it (direct child of
+   body or nested inside the app). Arabic RTL by default; LTR when the UI
+   language is English. */
+
+/* The print area never shows on screen. */
+@media screen {
+  .print-area {
+    display: none !important;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 15mm 14mm;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+    color: #111 !important;
+  }
+
+  /* Hide chrome always. */
+  .topbar,
+  .sidebar,
+  .bottom-nav,
+  #modal-root,
+  #toast-root,
+  .no-print {
+    display: none !important;
+  }
+
+  /* When a print area exists, hide everything that is neither the print
+     area, inside it, nor an ancestor of it. */
+  body:has(.print-area) *:not(.print-area):not(.print-area *):not(:has(.print-area)) {
+    display: none !important;
+  }
+
+  /* Reset ancestors of the print area so app layout cannot offset it. */
+  body:has(.print-area),
+  body:has(.print-area) *:has(.print-area) {
+    display: block !important;
+    position: static !important;
+    width: auto !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    transform: none !important;
+    background: #fff !important;
+    box-shadow: none !important;
+    border: 0 !important;
+  }
+
+  .print-area {
+    display: block !important;
+    direction: rtl;
+    text-align: right;
+    font-family: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, Arial, sans-serif;
+    font-size: 12pt;
+    line-height: 1.7;
+    color: #111;
+    background: #fff;
+  }
+
+  html[lang='en'] .print-area {
+    direction: ltr;
+    text-align: left;
+  }
+
+  .print-area h1 {
+    font-size: 22pt;
+    margin: 0 0 4pt;
+  }
+
+  .print-area h2 {
+    font-size: 15pt;
+    margin: 14pt 0 6pt;
+  }
+
+  .print-area h3 {
+    font-size: 12.5pt;
+    margin: 10pt 0 4pt;
+  }
+
+  .print-area p {
+    margin: 0 0 6pt;
+  }
+
+  .print-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16pt;
+    padding-bottom: 12pt;
+    margin-bottom: 14pt;
+    border-bottom: 2.5pt solid #111;
+  }
+
+  .print-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 16pt;
+    margin-bottom: 14pt;
+    font-size: 11pt;
+  }
+
+  .print-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10pt 0 14pt;
+    font-size: 11.5pt;
+  }
+
+  .print-table th {
+    background: #f0f0f0 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    border: 0.75pt solid #bbb;
+    padding: 6pt 8pt;
+    text-align: right;
+    font-weight: 700;
+  }
+
+  html[lang='en'] .print-table th {
+    text-align: left;
+  }
+
+  .print-table td {
+    border: 0.75pt solid #ccc;
+    padding: 6pt 8pt;
+    vertical-align: top;
+  }
+
+  .print-table .num {
+    text-align: left;
+    direction: ltr;
+    unicode-bidi: embed;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  html[lang='en'] .print-table .num {
+    text-align: right;
+  }
+
+  .print-totals {
+    width: 55%;
+    margin-inline-start: auto;
+    border-collapse: collapse;
+    font-size: 11.5pt;
+  }
+
+  .print-totals td {
+    padding: 4pt 8pt;
+    border-bottom: 0.5pt solid #ddd;
+  }
+
+  .print-totals .grand td {
+    border-top: 2pt solid #111;
+    border-bottom: 0;
+    font-weight: 800;
+    font-size: 13pt;
+    padding-top: 7pt;
+  }
+
+  .print-footer {
+    margin-top: 22pt;
+    padding-top: 10pt;
+    border-top: 0.75pt solid #bbb;
+    font-size: 10.5pt;
+    color: #444;
+  }
+
+  .print-signatures {
+    display: flex;
+    justify-content: space-between;
+    gap: 24pt;
+    margin-top: 36pt;
+  }
+
+  .print-signatures .sig {
+    flex: 1;
+    border-top: 0.75pt solid #111;
+    padding-top: 6pt;
+    text-align: center;
+  }
+
+  /* Keep rows and blocks intact across pages. */
+  .print-area tr,
+  .print-header,
+  .print-meta,
+  .print-totals,
+  .print-footer,
+  .print-signatures {
+    break-inside: avoid;
+  }
+
+  .print-area thead {
+    display: table-header-group;
+  }
+
+  .page-break {
+    break-before: page;
+  }
+}
